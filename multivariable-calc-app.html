@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multivariable Calculus Explorer</title>
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #f5f5f5;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            background: none;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .tab:hover {
+            background: #e8e8e8;
+        }
+        
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .concept-box {
+            background: #f8f9ff;
+            border-left: 5px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+        }
+        
+        .concept-box h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .example-box {
+            background: #fff8e1;
+            border-left: 5px solid #ffa726;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+        }
+        
+        .example-box h3 {
+            color: #f57c00;
+            margin-bottom: 15px;
+        }
+        
+        .calculator {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+        
+        .input-group {
+            margin: 15px 0;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .input-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .input-row input {
+            flex: 1;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .result {
+            background: #e8f5e9;
+            border-left: 5px solid #4caf50;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+        }
+        
+        .result h3 {
+            color: #2e7d32;
+            margin-bottom: 15px;
+        }
+        
+        .result-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #1b5e20;
+            margin: 10px 0;
+        }
+        
+        .plot-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            min-height: 500px;
+        }
+        
+        .app-section {
+            background: #f5f5f5;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 10px;
+        }
+        
+        .app-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        ul {
+            padding-left: 25px;
+            line-height: 1.8;
+        }
+        
+        .highlight {
+            background: linear-gradient(120deg, #ffd54f 0%, #ffeb3b 100%);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        
+        footer {
+            background: #f5f5f5;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Multivariable Calculus Explorer</h1>
+            <p class="subtitle">Interactive learning tool for functions of several variables, partial derivatives, and directional derivatives</p>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showSection(0)">Functions & Visualization</button>
+            <button class="tab" onclick="showSection(1)">Partial Derivatives</button>
+            <button class="tab" onclick="showSection(2)">Directional Derivatives</button>
+            <button class="tab" onclick="showSection(3)">Real-World Applications</button>
+        </div>
+        
+        <div class="content">
+            <!-- Section 1: Functions of Two Variables -->
+            <div class="section active">
+                <h2>1️⃣ Functions of Several Variables</h2>
+                
+                <div class="concept-box">
+                    <h3>📚 Key Concept 1: Definition</h3>
+                    <p>A <strong>function of two variables</strong> assigns to each ordered pair \((x, y)\) in a domain \(D\) exactly one real number \(z = f(x, y)\).</p>
+                    <p style="margin-top: 10px;"><strong>Example:</strong> \(f(x,y) = x^2 + y^2\)</p>
+                    <ul>
+                        <li><strong>Domain:</strong> All possible \((x,y)\) pairs (usually \(\mathbb{R}^2\))</li>
+                        <li><strong>Range:</strong> All output values \(z\) (for this example: \(z \geq 0\))</li>
+                        <li><strong>Visualization:</strong> Creates a 3D surface (paraboloid)</li>
+                    </ul>
+                </div>
+                
+                <div class="concept-box">
+                    <h3>📚 Key Concept 2: Visualization Methods</h3>
+                    <ul>
+                        <li><strong>Surface Plot:</strong> 3D graph showing \(z = f(x,y)\)</li>
+                        <li><strong>Contour Plot:</strong> Level curves where \(f(x,y) = k\) (constant)</li>
+                        <li><strong>Cross-sections:</strong> Slices through the surface</li>
+                    </ul>
+                </div>
+                
+                <div class="example-box">
+                    <h3>✏️ Worked Example: Paraboloid Function</h3>
+                    <p><strong>Problem:</strong> Analyze \(f(x,y) = x^2 + y^2\)</p>
+                    <p><strong>Solution:</strong></p>
+                    <ol style="padding-left: 25px; line-height: 1.8;">
+                        <li><strong>Shape:</strong> This is a circular paraboloid opening upward</li>
+                        <li><strong>Minimum:</strong> At origin \((0,0)\), \(f(0,0) = 0\)</li>
+                        <li><strong>Symmetry:</strong> Symmetric about z-axis</li>
+                        <li><strong>Level curves:</strong> Circles \(x^2 + y^2 = k\) with radius \(\sqrt{k}\)</li>
+                        <li><strong>Evaluate at (2,3):</strong> \(f(2,3) = 4 + 9 = 13\)</li>
+                    </ol>
+                </div>
+                
+                <div class="calculator">
+                    <h3>🧮 Interactive Function Calculator</h3>
+                    <div class="input-group">
+                        <label>Select a function to visualize:</label>
+                        <select id="func1Select" onchange="updatePlot1()">
+                            <option value="x*x + y*y">Paraboloid: x² + y²</option>
+                            <option value="Math.sin(x)*Math.cos(y)">Wave: sin(x)cos(y)</option>
+                            <option value="Math.sqrt(x*x + y*y)">Cone: √(x² + y²)</option>
+                            <option value="Math.exp(-(x*x+y*y)/4)">Gaussian: e^(-(x²+y²)/4)</option>
+                            <option value="x*x - y*y">Saddle: x² - y²</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Evaluate at point (x, y):</label>
+                        <div class="input-row">
+                            <input type="number" id="x1" value="2" step="0.1" placeholder="x">
+                            <input type="number" id="y1" value="3" step="0.1" placeholder="y">
+                        </div>
+                    </div>
+                    
+                    <button class="btn" onclick="calculate1()">Calculate f(x,y)</button>
+                    
+                    <div id="result1" class="result">
+                        <h3>📊 Result:</h3>
+                        <div id="output1"></div>
+                    </div>
+                </div>
+                
+                <div class="plot-container" id="plot1"></div>
+            </div>
+            
+            <!-- Section 2: Partial Derivatives -->
+            <div class="section">
+                <h2>2️⃣ Partial Derivatives as Rates of Change</h2>
+                
+                <div class="concept-box">
+                    <h3>📚 Key Concept 3: Partial Derivative Definition</h3>
+                    <p>The <strong>partial derivative</strong> measures the rate of change of \(f\) with respect to one variable while holding others constant.</p>
+                    <p style="margin-top: 15px;"><strong>With respect to x:</strong></p>
+                    <p>$$\frac{\partial f}{\partial x} = \lim_{h \to 0} \frac{f(x+h,y) - f(x,y)}{h}$$</p>
+                    <p style="margin-top: 15px;"><strong>With respect to y:</strong></p>
+                    <p>$$\frac{\partial f}{\partial y} = \lim_{h \to 0} \frac{f(x,y+h) - f(x,y)}{h}$$</p>
+                </div>
+                
+                <div class="concept-box">
+                    <h3>📚 Key Concept 4: Geometric Interpretation</h3>
+                    <ul>
+                        <li>\(\frac{\partial f}{\partial x}\): Slope of tangent line in x-direction (parallel to xz-plane)</li>
+                        <li>\(\frac{\partial f}{\partial y}\): Slope of tangent line in y-direction (parallel to yz-plane)</li>
+                        <li><strong>Physical meaning:</strong> Rate of change along coordinate directions</li>
+                    </ul>
+                </div>
+                
+                <div class="example-box">
+                    <h3>✏️ Worked Example: Computing Partial Derivatives</h3>
+                    <p><strong>Problem:</strong> Find \(\frac{\partial f}{\partial x}\) and \(\frac{\partial f}{\partial y}\) for \(f(x,y) = x^2y + 3xy^2\) at point \((2,1)\)</p>
+                    <p><strong>Solution:</strong></p>
+                    <ol style="padding-left: 25px; line-height: 1.8;">
+                        <li><strong>Find \(\frac{\partial f}{\partial x}\):</strong> Treat y as constant
+                            <p>\(\frac{\partial f}{\partial x} = 2xy + 3y^2\)</p>
+                        </li>
+                        <li><strong>Find \(\frac{\partial f}{\partial y}\):</strong> Treat x as constant
+                            <p>\(\frac{\partial f}{\partial y} = x^2 + 6xy\)</p>
+                        </li>
+                        <li><strong>Evaluate at (2,1):</strong>
+                            <p>\(\frac{\partial f}{\partial x}(2,1) = 2(2)(1) + 3(1)^2 = 4 + 3 = 7\)</p>
+                            <p>\(\frac{\partial f}{\partial y}(2,1) = (2)^2 + 6(2)(1) = 4 + 12 = 16\)</p>
+                        </li>
+                        <li><strong>Interpretation:</strong> At (2,1), f increases 7 units per unit in x-direction and 16 units per unit in y-direction</li>
+                    </ol>
+                </div>
+                
+                <div class="calculator">
+                    <h3>🧮 Partial Derivative Calculator</h3>
+                    <div class="input-group">
+                        <label>Select function:</label>
+                        <select id="func2Select">
+                            <option value="x*x*y + 3*x*y*y">f(x,y) = x²y + 3xy²</option>
+                            <option value="x*x + y*y">f(x,y) = x² + y²</option>
+                            <option value="x*Math.sin(y)">f(x,y) = x·sin(y)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Evaluate at point (x, y):</label>
+                        <div class="input-row">
+                            <input type="number" id="x2" value="2" step="0.1">
+                            <input type="number" id="y2" value="1" step="0.1">
+                        </div>
+                    </div>
+                    
+                    <button class="btn" onclick="calculate2()">Calculate Partial Derivatives</button>
+                    
+                    <div id="result2" class="result">
+                        <h3>📊 Results:</h3>
+                        <div id="output2"></div>
+                    </div>
+                </div>
+                
+                <div class="plot-container" id="plot2"></div>
+            </div>
+            
+            <!-- Section 3: Directional Derivatives -->
+            <div class="section">
+                <h2>3️⃣ Directional Derivatives</h2>
+                
+                <div class="concept-box">
+                    <h3>📚 Key Concept 5: Directional Derivative Definition</h3>
+                    <p>The <strong>directional derivative</strong> \(D_{\mathbf{u}}f\) measures the rate of change of \(f\) in the direction of unit vector \(\mathbf{u} = \langle a, b \rangle\).</p>
+                    <p style="margin-top: 15px;"><strong>Formula using gradient:</strong></p>
+                    <p>$$D_{\mathbf{u}}f(x_0, y_0) = \nabla f(x_0, y_0) \cdot \mathbf{u}$$</p>
+                    <p>where \(\nabla f = \left\langle \frac{\partial f}{\partial x}, \frac{\partial f}{\partial y} \right\rangle\) is the <span class="highlight">gradient vector</span></p>
+                </div>
+                
+                <div class="concept-box">
+                    <h3>📚 Key Concept 6: The Gradient Vector</h3>
+                    <p>$$\nabla f = \left\langle \frac{\partial f}{\partial x}, \frac{\partial f}{\partial y} \right\rangle$$</p>
+                    <p><strong>Properties:</strong></p>
+                    <ul>
+                        <li>Points in direction of <span class="highlight">maximum increase</span> of f</li>
+                        <li>Magnitude \(\|\nabla f\|\) = maximum rate of change</li>
+                        <li>Perpendicular to level curves of f</li>
+                        <li>Direction of steepest ascent</li>
+                    </ul>
+                </div>
+                
+                <div class="example-box">
+                    <h3>✏️ Worked Example: Finding Directional Derivative</h3>
+                    <p><strong>Problem:</strong> Find the directional derivative of \(f(x,y) = x^2 + y^2\) at point \((3,4)\) in direction toward \((0,0)\)</p>
+                    <p><strong>Solution:</strong></p>
+                    <ol style="padding-left: 25px; line-height: 1.8;">
+                        <li><strong>Find gradient:</strong>
+                            <p>\(\nabla f = \langle 2x, 2y \rangle\)</p>
+                            <p>At (3,4): \(\nabla f(3,4) = \langle 6, 8 \rangle\)</p>
+                        </li>
+                        <li><strong>Find direction vector:</strong>
+                            <p>From (3,4) to (0,0): \(\mathbf{v} = \langle 0-3, 0-4 \rangle = \langle -3, -4 \rangle\)</p>
+                        </li>
+                        <li><strong>Normalize to unit vector:</strong>
+                            <p>\(\|\mathbf{v}\| = \sqrt{9+16} = 5\)</p>
+                            <p>\(\mathbf{u} = \frac{1}{5}\langle -3, -4 \rangle = \langle -0.6, -0.8 \rangle\)</p>
+                        </li>
+                        <li><strong>Compute directional derivative:</strong>
+                            <p>\(D_{\mathbf{u}}f = \nabla f \cdot \mathbf{u} = \langle 6, 8 \rangle \cdot \langle -0.6, -0.8 \rangle\)</p>
+                            <p>\(= 6(-0.6) + 8(-0.8) = -3.6 - 6.4 = -10\)</p>
+                        </li>
+                        <li><strong>Interpretation:</strong> f decreases at rate of 10 units per unit distance toward origin</li>
+                    </ol>
+                </div>
+                
+                <div class="calculator">
+                    <h3>🧮 Directional Derivative Calculator</h3>
+                    <div class="input-group">
+                        <label>Function (default: x² + y²):</label>
+                        <select id="func3Select">
+                            <option value="x*x + y*y">f(x,y) = x² + y²</option>
+                            <option value="x*y">f(x,y) = xy</option>
+                            <option value="Math.sin(x)*Math.cos(y)">f(x,y) = sin(x)cos(y)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Point (x₀, y₀):</label>
+                        <div class="input-row">
+                            <input type="number" id="x3" value="3" step="0.1">
+                            <input type="number" id="y3" value="4" step="0.1">
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Direction vector (a, b) - will be normalized:</label>
+                        <div class="input-row">
+                            <input type="number" id="a3" value="-3" step="0.1">
+                            <input type="number" id="b3" value="-4" step="0.1">
+                        </div>
+                    </div>
+                    
+                    <button class="btn" onclick="calculate3()">Calculate Directional Derivative</button>
+                    
+                    <div id="result3" class="result">
+                        <h3>📊 Results:</h3>
+                        <div id="output3"></div>
+                    </div>
+                </div>
+                
+                <div class="plot-container" id="plot3"></div>
+            </div>
+            
+            <!-- Section 4: Real-World Applications -->
+            <div class="section">
+                <h2>4️⃣ Real-World Applications</h2>
+                
+                <div class="app-section">
+                    <h3>🌡️ Application 1: Temperature Distribution (Physics)</h3>
+                    <p><strong>Function:</strong> \(T(x,y) = \) temperature at location (x,y)</p>
+                    <ul>
+                        <li><strong>Partial derivatives:</strong> Temperature gradients in each direction</li>
+                        <li>\(\frac{\partial T}{\partial x}\): How fast temperature changes moving east-west</li>
+                        <li>\(\frac{\partial T}{\partial y}\): How fast temperature changes moving north-south</li>
+                        <li><strong>Gradient \(\nabla T\):</strong> Points toward hottest nearby location</li>
+                        <li><strong>Real use:</strong> Weather forecasting, climate modeling, building HVAC design</li>
+                    </ul>
+                    <p style="margin-top: 15px;"><strong>Example:</strong> If \(\nabla T(x_0,y_0) = \langle 3, 4 \rangle\) °C/km, temperature increases fastest toward direction \(\langle 3, 4 \rangle\) at rate of \(\sqrt{3^2+4^2} = 5\)°C/km</p>
+                </div>
+                
+                <div class="app-section">
+                    <h3>💰 Application 2: Production Economics</h3>
+                    <p><strong>Cobb-Douglas Production Function:</strong></p>
+                    <p>$$P(L,K) = AL^\alpha K^\beta$$</p>
+                    <p>where L = labor, K = capital, A, α, β are constants</p>
+                    <ul>
+                        <li>\(\frac{\partial P}{\partial L}\) = <span class="highlight">Marginal Product of Labor</span> - output increase per additional worker</li>
+                        <li>\(\frac{\partial P}{\partial K}\) = <span class="highlight">Marginal Product of Capital</span> - output increase per additional dollar of equipment</li>
+                        <li><strong>Business decision:</strong> Compare \(\frac{\partial P}{\partial L}\) vs \(\frac{\partial P}{\partial K}\) to decide whether to hire workers or buy equipment</li>
+                    </ul>
+                    <p style="margin-top: 15px;"><strong>Example:</strong> If \(\frac{\partial P}{\partial L} = 50\) units/worker and \(\frac{\partial P}{\partial K} = 20\) units/$1000, hiring a worker increases production more efficiently than buying equipment</p>
+                </div>
+                
+                <div class="app-section">
+                    <h3>🤖 Application 3: Machine Learning (Gradient Descent)</h3>
+                    <p><strong>Goal:</strong> Minimize loss function \(L(w_1, w_2, ..., w_n)\) to train AI models</p>
+                    <p><strong>Algorithm:</strong> Gradient Descent</p>
+                    <p>$$w_{\text{new}} = w_{\text{old}} - \eta \nabla L$$</p>
+                    <ul>
+                        <li>\(\nabla L\): Gradient shows direction of steepest increase</li>
+                        <li>\(-\nabla L\): Negative gradient shows direction of steepest decrease</li>
+                        <li>\(\eta\): Learning rate (step size)</li>
+                        <li><strong>Process:</strong> Repeatedly step downhill on loss surface to find minimum</li>
+                        <li><strong>Real use:</strong> Training neural networks, image recognition, ChatGPT, self-driving cars</li>
+                    </ul>
+                    <p style="margin-top: 15px;"><strong>Why it works:</strong> Directional derivative is most negative in direction of \(-\nabla L\), so following it guarantees fastest decrease in loss</p>
+                </div>
+                
+                <div class="concept-box">
+                    <h3>🎯 Key Insight: All Three Concepts Connected</h3>
+                    <p>These three topics work together:</p>
+                    <ol style="padding-left: 25px; line-height: 1.8;">
+                        <li><strong>Functions of several variables</strong> model real-world systems (temperature, profit, etc.)</li>
+                        <li><strong>Partial derivatives</strong> measure change along coordinate directions</li>
+                        <li><strong>Directional derivatives & gradient</strong> find optimal direction (steepest climb/descent)</li>
+                    </ol>
+                    <p style="margin-top: 15px;">This framework powers everything from weather prediction to artificial intelligence!</p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p><strong>📚 Multivariable Calculus Explorer</strong> | Educational Tool</p>
+            <p style="margin-top: 10px;">Covers: Functions of 2 variables • Partial derivatives • Directional derivatives • Real-world applications</p>
+        </footer>
+    </div>
+
+    <script>
+        // Initialize MathJax
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+        };
+
+        // Tab navigation
+        function showSection(index) {
+            const sections = document.querySelectorAll('.section');
+            const tabs = document.querySelectorAll('.tab');
+            
+            sections.forEach((s, i) => {
+                s.classList.remove('active');
+                if (i === index) s.classList.add('active');
+            });
+            
+            tabs.forEach((t, i) => {
+                t.classList.remove('active');
+                if (i === index) t.classList.add('active');
+            });
+            
+            // Update plots when switching sections
+            if (index === 0) updatePlot1();
+            if (index === 1) updatePlot2();
+            if (index === 2) updatePlot3();
+        }
+
+        // Section 1: Functions
+        function calculate1() {
+            const x = parseFloat(document.getElementById('x1').value);
+            const y = parseFloat(document.getElementById('y1').value);
+            const funcStr = document.getElementById('func1Select').value;
+            
+            try {
+                const f = new Function('x', 'y', `return ${funcStr}`);
+                const result = f(x, y);
+                
+                document.getElementById('output1').innerHTML = `
+                    <p class="result-value">f(${x}, ${y}) = ${result.toFixed(4)}</p>
+                    <p>This is the height of the surface at point (${x}, ${y})</p>
+                `;
+                document.getElementById('result1').classList.add('show');
+            } catch (error) {
+                document.getElementById('output1').innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+                document.getElementById('result1').classList.add('show');
+            }
+            
+            updatePlot1();
+        }
+
+        function updatePlot1() {
+            const funcStr = document.getElementById('func1Select').value;
+            const f = new Function('x', 'y', `return ${funcStr}`);
+            
+            const size = 30;
+            const range = 5;
+            const x = [], y = [], z = [];
+            
+            for (let i = 0; i < size; i++) {
+                const xi = -range + (2 * range * i) / (size - 1);
+                const rowX = [], rowY = [], rowZ = [];
+                for (let j = 0; j < size; j++) {
+                    const yj = -range + (2 * range * j) / (size - 1);
+                    rowX.push(xi);
+                    rowY.push(yj);
+                    rowZ.push(f(xi, yj));
+                }
+                x.push(rowX);
+                y.push(rowY);
+                z.push(rowZ);
+            }
+            
+            const data = [{
+                x: x[0],
+                y: y.map(r => r[0]),
+                z: z,
+                type: 'surface',
+                colorscale: 'Viridis'
+            }];
+            
+            const layout = {
+                title: 'Interactive 3D Surface',
+                scene: {
+                    xaxis: {title: 'X'},
+                    yaxis: {title: 'Y'},
+                    zaxis: {title: 'f(x,y)'}
+                },
+                margin: {l: 0, r: 0, t: 40, b: 0}
+            };
+            
+            Plotly.newPlot('plot1', data, layout);
+        }
+
+        // Section 2: Partial Derivatives
+        function calculate2() {
+            const x = parseFloat(document.getElementById('x2').value);
+            const y = parseFloat(document.getElementById('y2').value);
+            const h = 0.0001;
+            
+            const funcStr = document.getElementById('func2Select').value;
+            const f = new Function('x', 'y', `return ${funcStr}`);
+            
+            const fx = (f(x + h, y) - f(x, y)) / h;
+            const fy = (f(x, y + h) - f(x, y)) / h;
+            const fval = f(x, y);
+            
+            document.getElementById('output2').innerHTML = `
+                <p class="result-value">f(${x}, ${y}) = ${fval.toFixed(4)}</p>
+                <p class="result-value">∂f/∂x = ${fx.toFixed(4)}</p>
+                <p>Rate of change in x-direction: ${fx.toFixed(4)} units per unit</p>
+                <p class="result-value">∂f/∂y = ${fy.toFixed(4)}</p>
+                <p>Rate of change in y-direction: ${fy.toFixed(4)} units per unit</p>
+                <p style="margin-top: 15px;"><strong>Gradient vector:</strong> ∇f = ⟨${fx.toFixed(4)}, ${fy.toFixed(4)}⟩</p>
+            `;
+            document.getElementById('result2').classList.add('show');
+            
+            updatePlot2();
+        }
+
+        function updatePlot2() {
+            const x = parseFloat(document.getElementById('x2').value) || 2;
+            const y = parseFloat(document.getElementById('y2').value) || 1;
+            const h = 0.0001;
+            
+            const funcStr = document.getElementById('func2Select').value;
+            const f = new Function('x', 'y', `return ${funcStr}`);
+            
+            const fx = (f(x + h, y) - f(x, y)) / h;
+            const fy = (f(x, y + h) - f(x, y)) / h;
+            
+            const size = 30;
+            const range = 5;
+            const xArr = [], yArr = [], zArr = [];
+            
+            for (let i = 0; i < size; i++) {
+                const xi = -range + (2 * range * i) / (size - 1);
+                const rowX = [], rowY = [], rowZ = [];
+                for (let j = 0; j < size; j++) {
+                    const yj = -range + (2 * range * j) / (size - 1);
+                    rowX.push(xi);
+                    rowY.push(yj);
+                    rowZ.push(f(xi, yj));
+                }
+                xArr.push(rowX);
+                yArr.push(rowY);
+                zArr.push(rowZ);
+            }
+            
+            const surface = {
+                x: xArr[0],
+                y: yArr.map(r => r[0]),
+                z: zArr,
+                type: 'surface',
+                colorscale: 'Viridis',
+                opacity: 0.9
+            };
+            
+            const point = {
+                x: [x],
+                y: [y],
+                z: [f(x, y)],
+                mode: 'markers',
+                type: 'scatter3d',
+                marker: {size: 8, color: 'red'},
+                name: 'Point'
+            };
+            
+            const data = [surface, point];
+            
+            const layout = {
+                title: 'Partial Derivatives Visualization',
+                scene: {
+                    xaxis: {title: 'X'},
+                    yaxis: {title: 'Y'},
+                    zaxis: {title: 'f(x,y)'}
+                },
+                margin: {l: 0, r: 0, t: 40, b: 0}
+            };
+            
+            Plotly.newPlot('plot2', data, layout);
+        }
+
+        // Section 3: Directional Derivatives
+        function calculate3() {
+            const x0 = parseFloat(document.getElementById('x3').value);
+            const y0 = parseFloat(document.getElementById('y3').value);
+            const a = parseFloat(document.getElementById('a3').value);
+            const b = parseFloat(document.getElementById('b3').value);
+            const h = 0.0001;
+            
+            const funcStr = document.getElementById('func3Select').value;
+            const f = new Function('x', 'y', `return ${funcStr}`);
+            
+            // Calculate gradient
+            const fx = (f(x0 + h, y0) - f(x0, y0)) / h;
+            const fy = (f(x0, y0 + h) - f(x0, y0)) / h;
+            
+            // Normalize direction vector
+            const magnitude = Math.sqrt(a*a + b*b);
+            const ua = a / magnitude;
+            const ub = b / magnitude;
+            
+            // Directional derivative = gradient · unit vector
+            const Du = fx * ua + fy * ub;
+            const gradMag = Math.sqrt(fx*fx + fy*fy);
+            
+            document.getElementById('output3').innerHTML = `
+                <p class="result-value">f(${x0}, ${y0}) = ${f(x0, y0).toFixed(4)}</p>
+                <p><strong>Gradient:</strong> ∇f = ⟨${fx.toFixed(4)}, ${fy.toFixed(4)}⟩</p>
+                <p><strong>Gradient magnitude:</strong> ||∇f|| = ${gradMag.toFixed(4)} (max rate of change)</p>
+                <hr style="margin: 15px 0;">
+                <p><strong>Direction vector:</strong> v = ⟨${a}, ${b}⟩</p>
+                <p><strong>Unit vector:</strong> u = ⟨${ua.toFixed(4)}, ${ub.toFixed(4)}⟩</p>
+                <p class="result-value">Directional derivative D<sub>u</sub>f = ${Du.toFixed(4)}</p>
+                <p style="margin-top: 10px;">${Du > 0 ? '✅ Function is increasing' : '⬇️ Function is decreasing'} at rate of ${Math.abs(Du).toFixed(4)} units per unit distance in direction ⟨${a}, ${b}⟩</p>
+            `;
+            document.getElementById('result3').classList.add('show');
+            
+            updatePlot3();
+        }
+
+        function updatePlot3() {
+            const x0 = parseFloat(document.getElementById('x3').value) || 3;
+            const y0 = parseFloat(document.getElementById('y3').value) || 4;
+            const a = parseFloat(document.getElementById('a3').value) || -3;
+            const b = parseFloat(document.getElementById('b3').value) || -4;
+            const h = 0.0001;
+            
+            const funcStr = document.getElementById('func3Select').value;
+            const f = new Function('x', 'y', `return ${funcStr}`);
+            
+            const fx = (f(x0 + h, y0) - f(x0, y0)) / h;
+            const fy = (f(x0, y0 + h) - f(x0, y0)) / h;
+            
+            // Contour plot
+            const size = 50;
+            const range = 10;
+            const xArr = [], yArr = [], zArr = [];
+            
+            for (let i = 0; i < size; i++) {
+                const xi = -range + (2 * range * i) / (size - 1);
+                const row = [];
+                for (let j = 0; j < size; j++) {
+                    const yj = -range + (2 * range * j) / (size - 1);
+                    row.push(f(xi, yj));
+                }
+                if (i === 0) {
+                    for (let j = 0; j < size; j++) {
+                        yArr.push(-range + (2 * range * j) / (size - 1));
+                    }
+                }
+                xArr.push(xi);
+                zArr.push(row);
+            }
+            
+            const contour = {
+                x: xArr,
+                y: yArr,
+                z: zArr,
+                type: 'contour',
+                colorscale: 'Viridis',
+                contours: {
+                    showlabels: true
+                }
+            };
+            
+            // Point
+            const point = {
+                x: [x0],
+                y: [y0],
+                mode: 'markers',
+                type: 'scatter',
+                marker: {size: 12, color: 'red'},
+                name: 'Point'
+            };
+            
+            // Gradient vector
+            const gradScale = 2;
+            const gradient = {
+                x: [x0, x0 + gradScale * fx / Math.sqrt(fx*fx + fy*fy)],
+                y: [y0, y0 + gradScale * fy / Math.sqrt(fx*fx + fy*fy)],
+                mode: 'lines+markers',
+                type: 'scatter',
+                line: {color: 'red', width: 3},
+                marker: {size: 8},
+                name: 'Gradient ∇f'
+            };
+            
+            // Direction vector
+            const magnitude = Math.sqrt(a*a + b*b);
+            const dirScale = 2;
+            const direction = {
+                x: [x0, x0 + dirScale * a / magnitude],
+                y: [y0, y0 + dirScale * b / magnitude],
+                mode: 'lines+markers',
+                type: 'scatter',
+                line: {color: 'blue', width: 3},
+                marker: {size: 8},
+                name: 'Direction u'
+            };
+            
+            const data = [contour, point, gradient, direction];
+            
+            const layout = {
+                title: 'Contour Plot with Gradient and Direction',
+                xaxis: {title: 'X'},
+                yaxis: {title: 'Y', scaleanchor: 'x'},
+                margin: {l: 50, r: 50, t: 50, b: 50}
+            };
+            
+            Plotly.newPlot('plot3', data, layout);
+        }
+
+        // Initialize first plot on load
+        window.addEventListener('load', () => {
+            updatePlot1();
+        });
+    </script>
+</body>
+</html>
